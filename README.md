@@ -1,33 +1,36 @@
-# Implementasi Two-Phase Commit (2PC)
+# 🚀 IMPLEMENTASI TWO-PHASE COMMIT (2PC)
 
-## Deskripsi
-Proyek ini merupakan implementasi protokol
-Two-Phase Commit pada dua simpul basis data
-MySQL menggunakan Docker.
+### Distributed Database Transaction System
 
-## Teknologi
+Implementasi protokol **Two-Phase Commit (2PC)** pada dua simpul basis data menggunakan MySQL dan Docker.
+
+---
+
+## 📌 Deskripsi Proyek
+
+Proyek ini merupakan simulasi transaksi terdistribusi yang melibatkan dua node database untuk menjaga konsistensi transaksi.
+
+## 🛠️ Teknologi
+
 - MySQL 8.4
-- Docker
-- Visual Studio Code
-- SQL XA Transaction
+- Docker Compose
+- SQL
+- XA Transaction
+- Role-Based Access Control (RBAC)
 
-## Arsitektur Database
-- Node 1: Database pelanggan
-- Node 2: Database transaksi
+## ✨ Fitur Utama
 
-## Implementasi
-1. Pembuatan database dan tabel
-2. Two-Phase Commit (XA START, END, PREPARE, COMMIT)
-3. Distributed Audit Trail
-4. Role-Based Access Control (RBAC)
+- Two-Phase Commit (Prepare dan Commit)
+- Distributed Audit Trail
+- Role-Based Access Control
+- Dua simpul database MySQL
 
-## Hak Akses
-- Administrator
-- Analis
-- Pelapor
+## 📂 Struktur Folder
 
-## File Proyek
-- docker-compose.yml
-- implementasi_2pc.sql
-- xa_transaction.sql
-- rbac.sql
+```text
+Tugas_2PC/
+├── docker-compose.yml
+├── implementasi_2pc.sql
+├── xa_transaction.sql
+├── rbac.sql
+└── README.md
