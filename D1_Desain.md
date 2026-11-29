@@ -20,18 +20,17 @@ Pembagian ini memungkinkan setiap node mengelola data sesuai fungsinya. Komunika
 
 ## 3. Rancangan Fragmentasi Data
 
+
 ### 3.1 Fragmentasi Horizontal
 
-Fragmentasi horizontal merupakan pembagian data berdasarkan baris atau kondisi tertentu.
+Fragmentasi horizontal adalah pembagian data berdasarkan baris atau kondisi tertentu. Pada rancangan sistem ini, data pelanggan dibagi berdasarkan wilayah alamat, yaitu:
 
-Dalam rancangan ini, data pelanggan dapat dibagi berdasarkan wilayah:
-
-Rancangan fragmentasi horizontal membagi data pelanggan berdasarkan wilayah alamat, yaitu:
-
-- Fragmen Jakarta: data pelanggan dengan alamat Jakarta.
+- Fragmen Jakarta: data pelanggan dengan alamat di Jakarta.
 - Fragmen luar Jakarta: data pelanggan dengan alamat di luar Jakarta.
 
-Pembagian tersebut merupakan rancangan pengembangan. Pada implementasi saat ini, seluruh data pelanggan masih disimpan pada Node 1. Node 2 digunakan untuk menyimpan data transaksi. Dengan demikian, fragmentasi horizontal belum diterapkan secara fisik.
+Pembagian tersebut merupakan rancangan pengembangan. Pada implementasi saat ini, seluruh data pelanggan masih disimpan pada Node 1, sedangkan Node 2 digunakan untuk menyimpan data transaksi. Oleh karena itu, fragmentasi horizontal belum diterapkan secara fisik.
+
+
 ### 3.2 Fragmentasi Vertikal
 
 Fragmentasi vertikal merupakan pembagian tabel berdasarkan kolom atau atribut.
