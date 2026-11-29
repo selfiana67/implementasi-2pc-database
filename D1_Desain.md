@@ -3,20 +3,20 @@
 
 ## 1. Pendahuluan
 
-Proyek ini merancang sistem basis data terdistribusi pada PT Digital Nusantara. Sistem menggunakan dua simpul basis data (node) untuk mengelola data pelanggan dan transaksi secara terpisah.
+Proyek ini merancang dan mengimplementasikan sistem basis data terdistribusi pada PT Digital Nusantara. Sistem menggunakan dua node MySQL yang dijalankan melalui Docker Compose.
 
-Tujuan rancangan adalah menjaga konsistensi, keamanan, ketersediaan, dan keandalan data melalui fragmentasi, alokasi data, replikasi, serta transaksi terdistribusi. Sistem juga menerapkan kontrol akses berbasis peran dan pencatatan aktivitas untuk mendukung keamanan data.
+Tujuan sistem adalah memisahkan pengelolaan data pelanggan dan transaksi, menjaga konsistensi transaksi lintas-node, serta menerapkan keamanan dan pencatatan aktivitas database.
 
 ## 2. Arsitektur Sistem
 
-Sistem terdiri dari dua node MySQL 8.4 yang dijalankan menggunakan Docker Compose.
+Sistem terdiri dari dua node database:
 
 - Node 1: Database `pelanggan`, menyimpan tabel `data_pelanggan`.
 - Node 2: Database `transaksi`, menyimpan tabel `data_transaksi`.
 
-Kedua node berjalan pada lingkungan Docker dengan port host 3307 untuk Node 1 dan 3308 untuk Node 2.
+Kedua node menggunakan MySQL 8.4 dan dijalankan dalam container Docker yang terpisah.
 
-Transaksi yang melibatkan kedua node disimulasikan menggunakan mekanisme XA pada MySQL.
+Pembagian ini memungkinkan setiap node mengelola data sesuai fungsinya. Komunikasi database dilakukan melalui port yang telah ditentukan pada Docker Compose.
 
 ## 3. Rancangan Fragmentasi Data
 
@@ -24,66 +24,105 @@ Transaksi yang melibatkan kedua node disimulasikan menggunakan mekanisme XA pada
 
 Fragmentasi horizontal merupakan pembagian data berdasarkan baris atau kondisi tertentu.
 
-Rancangan pengembangan data pelanggan dibagi berdasarkan wilayah:
-- Fragmen Jakarta: data pelanggan yang beralamat di Jakarta.
-- Fragmen luar Jakarta: data pelanggan yang beralamat di luar Jakarta.
+Dalam rancangan ini, data pelanggan dapat dibagi berdasarkan wilayah:
 
-Pada implementasi saat ini, seluruh data pelanggan masih disimpan dalam tabel `data_pelanggan` di Node 1. Pembagian horizontal berdasarkan wilayah masih berupa rancangan dan belum diterapkan sebagai fragmen fisik pada dua node.
+- Fragmen Jakarta: data pelanggan dengan alamat Jakarta.
+- Fragmen luar Jakarta: data pelanggan dengan alamat di luar Jakarta.
+
+Pembagian tersebut merupakan rancangan pengembangan. Implementasi saat ini masih menyimpan seluruh data pelanggan pada Node 1 dan belum menerapkan fragmentasi horizontal secara fisik.
 
 ### 3.2 Fragmentasi Vertikal
 
-Fragmentasi vertikal merupakan pembagian tabel berdasarkan kelompok atribut atau kolom.
+Fragmentasi vertikal merupakan pembagian tabel berdasarkan kolom atau atribut.
 
 Rancangan pembagian tabel pelanggan:
+
 - Fragmen identitas: `id` dan `nama`.
 - Fragmen kontak: `id`, `alamat`, dan `no_hp`.
 
-Kolom `id` digunakan sebagai atribut penghubung untuk menggabungkan kembali kedua fragmen. Pembagian vertikal ini masih berupa rancangan dan belum diterapkan sebagai tabel fisik terpisah.
+Atribut `id` digunakan sebagai penghubung untuk menggabungkan kembali data dari kedua fragmen.
+
+Fragmentasi vertikal ini masih berupa rancangan dan belum diterapkan sebagai tabel terpisah pada implementasi saat ini.
 
 ## 4. Alokasi Data
+
+Alokasi data dilakukan berdasarkan fungsi masing-masing node.
 
 | Node | Database | Tabel | Fungsi |
 |---|---|---|---|
 | Node 1 | pelanggan | data_pelanggan | Menyimpan informasi pelanggan |
 | Node 2 | transaksi | data_transaksi | Menyimpan informasi transaksi |
 
-Setiap node memiliki fungsi penyimpanan yang berbeda. Pemisahan ini memungkinkan pengelolaan data pelanggan dan transaksi dilakukan secara terpisah.
+Pada implementasi saat ini, data pelanggan berada di Node 1, sedangkan data transaksi berada di Node 2.
 
-## 5. Rancangan Replikasi Data
+Kedua database berjalan secara terpisah dan belum menggunakan mekanisme replikasi otomatis.
 
-Replikasi merupakan proses menyalin data dari satu node ke node lain untuk meningkatkan ketersediaan data.
+## 5. Strategi Replikasi Data
 
-Strategi yang direncanakan adalah replikasi asinkron. Strategi ini dipilih karena node utama tidak perlu menunggu proses penyalinan selesai sebelum melanjutkan transaksi, sehingga waktu tunggu dapat dikurangi.
+Replikasi merupakan proses menyalin data dari satu node ke node lainnya.
 
-Data pelanggan direncanakan dapat direplikasi ke node lain sebagai salinan cadangan. Namun, konfigurasi replikasi otomatis belum diterapkan pada implementasi saat ini. Oleh karena itu, konsistensi salinan data belum dapat diuji.
+Strategi yang direncanakan adalah replikasi asinkron. Pada strategi ini, perubahan data pada node utama dapat disalin ke node lain tanpa harus menunggu seluruh proses penyalinan selesai.
 
-## 6. Analisis Rencana Eksekusi Kueri dan Biaya Transmisi
+Keuntungan replikasi asinkron adalah mengurangi waktu tunggu transaksi. Namun, terdapat kemungkinan keterlambatan sinkronisasi data.
 
-Eksekusi kueri dilakukan dengan mempertimbangkan lokasi penyimpanan data agar komunikasi antar-node dapat dikurangi.
+Pada implementasi saat ini, replikasi belum dikonfigurasi. Kedua node masih menjalankan database masing-masing secara independen.
 
-Contoh rencana:
-1. Kueri informasi pelanggan dijalankan pada Node 1.
-2. Kueri informasi transaksi dijalankan pada Node 2.
-3. Jika diperlukan informasi pelanggan dan transaksi secara bersamaan, sistem mengambil data dari kedua node berdasarkan `id_pelanggan`.
+## 6. Analisis Biaya Transmisi Kueri
 
-Biaya transmisi dipengaruhi oleh jumlah baris, ukuran atribut yang dikirim, dan frekuensi komunikasi antar-node.
+Biaya transmisi kueri dipengaruhi oleh jumlah data dan atribut yang dikirim melalui jaringan.
 
-Secara konseptual, biaya transmisi dapat dihitung dengan:
+Dalam rancangan sistem ini:
 
-Biaya transmisi = Jumlah data yang dikirim × frekuensi pengiriman.
+- Kueri data pelanggan diarahkan ke Node 1.
+- Kueri data transaksi diarahkan ke Node 2.
+- Pengambilan data sebaiknya hanya menggunakan atribut yang diperlukan.
+- Pengiriman data yang tidak diperlukan dapat menambah beban komunikasi jaringan.
 
-Pengiriman hanya atribut yang diperlukan dapat mengurangi jumlah data yang ditransmisikan. Nilai biaya transmisi aktual belum diukur karena pengujian kueri terdistribusi dan pengukuran ukuran data belum dilakukan.
+Secara sederhana, biaya transmisi dapat dianalisis menggunakan rumus:
 
-## 7. Keamanan dan Konsistensi
+Biaya transmisi = Jumlah data yang dikirim × Biaya transmisi per satuan data.
 
-Sistem menggunakan MySQL dengan kontrol akses berbasis peran (RBAC). Hak akses dibedakan menjadi administrator, analis, dan pelapor.
+Pengukuran numerik belum dilakukan pada implementasi ini. Oleh karena itu, analisis masih berdasarkan lokasi penyimpanan dan kebutuhan data pada masing-masing node.
 
-Transaksi lintas-node menggunakan mekanisme XA dengan tahapan START, END, PREPARE, dan COMMIT. Mekanisme ini digunakan untuk mengoordinasikan transaksi pada dua node.
+## 7. Keamanan dan Transaksi Terdistribusi
 
-Pencatatan audit dilakukan melalui tabel `audit_log` pada masing-masing database. Pada implementasi saat ini, pencatatan audit dilakukan melalui penyisipan data log secara manual setelah transaksi.
+### 7.1 Role-Based Access Control (RBAC)
+
+Sistem menerapkan tiga akun pengguna pada masing-masing node:
+
+- Administrator: memiliki hak akses pengelolaan data sesuai konfigurasi.
+- Analis: memiliki hak untuk membaca data utama.
+- Pelapor: memiliki hak membaca data utama dan audit log.
+
+Pengujian menunjukkan akun analis dan pelapor tidak memiliki izin untuk melakukan perubahan data menggunakan perintah UPDATE.
+
+### 7.2 Transaksi Terdistribusi dengan XA
+
+Transaksi lintas-node disimulasikan menggunakan mekanisme XA dengan tahapan:
+
+1. XA START
+2. XA END
+3. XA PREPARE
+4. XA COMMIT
+
+Pengujian dilakukan pada Node 1 dan Node 2 menggunakan identitas transaksi yang sama.
+
+Koordinasi tahap XA dilakukan secara manual melalui perintah SQL pada masing-masing node. Implementasi ini belum menggunakan koordinator transaksi otomatis.
+
+### 7.3 Audit Trail
+
+Setiap database memiliki tabel `audit_log` untuk mencatat aktivitas transaksi.
+
+Informasi yang dicatat meliputi identitas transaksi, nama node, pengguna database, jenis aktivitas, tabel, ID data, fase transaksi, dan waktu kejadian.
+
+Pada implementasi saat ini, pencatatan audit dilakukan dengan memasukkan data log secara manual setelah transaksi. Audit log belum dibuat otomatis menggunakan trigger atau mekanisme terpusat.
 
 ## 8. Kesimpulan
 
-Rancangan sistem basis data terdistribusi PT Digital Nusantara menggunakan dua node MySQL dengan pemisahan penyimpanan data pelanggan dan transaksi. Sistem telah memiliki dasar implementasi transaksi XA, RBAC, dan tabel audit log.
+Rancangan sistem basis data terdistribusi PT Digital Nusantara menggunakan dua node MySQL dengan pemisahan data pelanggan dan transaksi.
 
-Fragmentasi horizontal dan vertikal serta replikasi asinkron masih menjadi bagian rancangan yang perlu dikembangkan lebih lanjut. Pengujian biaya transmisi, replikasi, dan ketahanan terhadap kegagalan juga perlu dilakukan pada tahap implementasi dan pengujian berikutnya.
+Implementasi telah mencakup penggunaan Docker Compose, simulasi transaksi XA, pengaturan hak akses pengguna menggunakan RBAC, serta tabel audit log pada masing-masing node.
+
+Fragmentasi horizontal, fragmentasi vertikal, dan replikasi asinkron masih berupa rancangan pengembangan yang belum diterapkan. Pengukuran biaya transmisi secara numerik juga belum dilakukan.
+
+Dengan demikian, sistem telah memiliki dasar implementasi basis data terdistribusi, tetapi masih memerlukan pengembangan dan pengujian lebih lanjut untuk memenuhi seluruh kebutuhan rancangan.
