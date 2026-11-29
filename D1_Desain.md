@@ -46,16 +46,20 @@ Fragmentasi vertikal ini masih berupa rancangan dan belum diterapkan sebagai tab
 
 ## 4. Alokasi Data
 
-Alokasi data dilakukan berdasarkan fungsi masing-masing node.
+
+Alokasi data dilakukan berdasarkan fungsi masing-masing node agar pengelolaan data pelanggan dan transaksi dapat dipisahkan.
 
 | Node | Database | Tabel | Fungsi |
 |---|---|---|---|
 | Node 1 | pelanggan | data_pelanggan | Menyimpan informasi pelanggan |
 | Node 2 | transaksi | data_transaksi | Menyimpan informasi transaksi |
 
-Pada implementasi saat ini, data pelanggan berada di Node 1, sedangkan data transaksi berada di Node 2.
+Pada implementasi ini, Node 1 bertanggung jawab menyimpan data pelanggan, sedangkan Node 2 bertanggung jawab menyimpan data transaksi. Pemisahan tersebut bertujuan agar setiap node mengelola data sesuai fungsinya.
 
-Kedua database berjalan secara terpisah dan belum menggunakan mekanisme replikasi otomatis.
+Kedua database berjalan pada container MySQL yang berbeda dan dapat diakses melalui port masing-masing. Node 1 menggunakan port 3307, sedangkan Node 2 menggunakan port 3308.
+
+Saat ini, kedua node belum menggunakan mekanisme replikasi otomatis sehingga masing-masing menyimpan data secara terpisah.
+
 
 ## 5. Strategi Replikasi Data
 
