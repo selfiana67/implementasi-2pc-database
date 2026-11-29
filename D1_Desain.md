@@ -84,6 +84,17 @@ Biaya transmisi = Jumlah data yang dikirim × Biaya transmisi per satuan data.
 
 Pengukuran numerik belum dilakukan pada implementasi ini. Oleh karena itu, analisis masih berdasarkan lokasi penyimpanan dan kebutuhan data pada masing-masing node.
 
+### Contoh Perhitungan Biaya Transmisi
+
+Sebagai ilustrasi, diasumsikan satu baris data memiliki ukuran rata-rata 100 byte dan biaya transmisi sebesar 1 satuan per byte.
+
+- Jika query mengirim 10 baris data, jumlah data yang dikirim adalah 10 × 100 = 1.000 byte.
+- Jika query hanya mengambil atribut yang diperlukan sehingga ukuran data menjadi 60 byte per baris, jumlah data yang dikirim adalah 10 × 60 = 600 byte.
+
+Dengan demikian, pengiriman atribut yang diperlukan dapat mengurangi jumlah data yang ditransmisikan sebesar 400 byte atau 40%.
+
+Perhitungan ini merupakan simulasi berdasarkan asumsi ukuran data, bukan hasil pengukuran langsung dari implementasi sistem.
+
 ## 7. Keamanan dan Transaksi Terdistribusi
 
 ### 7.1 Role-Based Access Control (RBAC)
