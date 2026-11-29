@@ -63,13 +63,15 @@ Saat ini, kedua node belum menggunakan mekanisme replikasi otomatis sehingga mas
 
 ## 5. Strategi Replikasi Data
 
-Replikasi merupakan proses menyalin data dari satu node ke node lainnya.
 
-Strategi yang direncanakan adalah replikasi asinkron. Pada strategi ini, perubahan data pada node utama dapat disalin ke node lain tanpa harus menunggu seluruh proses penyalinan selesai.
+Replikasi merupakan proses menyalin data dari satu node ke node lainnya untuk meningkatkan ketersediaan dan membantu pemulihan data.
 
-Keuntungan replikasi asinkron adalah mengurangi waktu tunggu transaksi. Namun, terdapat kemungkinan keterlambatan sinkronisasi data.
+Strategi replikasi yang dipilih dalam rancangan ini adalah replikasi asinkron. Pada replikasi asinkron, node utama tidak perlu menunggu proses penyalinan data ke node lain selesai sebelum melanjutkan transaksi.
 
-Pada implementasi saat ini, replikasi belum dikonfigurasi. Kedua node masih menjalankan database masing-masing secara independen.
+Keuntungan strategi ini adalah mengurangi waktu tunggu transaksi dan beban komunikasi antar-node. Namun, terdapat risiko keterlambatan sinkronisasi sehingga data pada node salinan mungkin belum sama dengan data terbaru pada node utama.
+
+Dalam implementasi proyek ini, replikasi belum dikonfigurasi secara otomatis. Kedua node MySQL masih berjalan secara independen. Oleh karena itu, replikasi asinkron merupakan strategi yang direncanakan dan belum menjadi fitur yang diuji secara langsung.
+
 
 ## 6. Analisis Biaya Transmisi Kueri
 
@@ -138,6 +140,6 @@ Rancangan sistem basis data terdistribusi PT Digital Nusantara menggunakan dua n
 
 Implementasi telah mencakup penggunaan Docker Compose, simulasi transaksi XA, pengaturan hak akses pengguna menggunakan RBAC, serta tabel audit log pada masing-masing node.
 
-Fragmentasi horizontal, fragmentasi vertikal, dan replikasi asinkron masih berupa rancangan pengembangan yang belum diterapkan. Pengukuran biaya transmisi secara numerik juga belum dilakukan.
+Fragmentasi horizontal, fragmentasi vertikal, dan replikasi asinkron masih berupa rancangan pengembangan yang belum diterapkan. Analisis biaya transmisi telah diberikan melalui simulasi perhitungan berdasarkan asumsi ukuran data, tetapi belum dilakukan pengukuran langsung pada implementasi.
 
 Dengan demikian, sistem telah memiliki dasar implementasi basis data terdistribusi, tetapi masih memerlukan pengembangan dan pengujian lebih lanjut untuk memenuhi seluruh kebutuhan rancangan.
