@@ -25,12 +25,21 @@ Proyek ini merupakan simulasi transaksi terdistribusi yang melibatkan dua node d
 - Role-Based Access Control
 - Dua simpul database MySQL
 
-## 📂 Struktur Folder
-
-```text
-Tugas_2PC/
+## Struktur Folder
+implementasi-2pc-database/
+├── README.md
+├── D1_Desain.md
+├── D2_Implementasi.md
+├── D3_Topologi_Disaster_Recovery.md
+├── D4_Pengujian.md
 ├── docker-compose.yml
-├── implementasi_2pc.sql
-├── xa_transaction.sql
-├── rbac.sql
-└── README.md
+├── laporan/
+│   └── Laporan_Tugas_2PC.pdf
+├── database/
+│   ├── customer_schema.sql
+│   ├── product_schema.sql
+│   └── ...
+├── images/
+│   └── ERD.png
+└── rbac/
+    └── roles.sql
