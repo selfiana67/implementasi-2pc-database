@@ -1,7 +1,8 @@
--- ==================================
+
+-- =====================================
 -- TWO PHASE COMMIT (2PC)
 -- GLOBAL TRANSACTION ID
--- ==================================
+-- =====================================
 
 -- NODE 1: DATABASE PELANGGAN
 USE pelanggan;
@@ -14,9 +15,6 @@ VALUES ('Dewi', 'Jakarta', '081234567899');
 XA END 'transaksi_001';
 
 XA PREPARE 'transaksi_001';
-
--- Setelah kedua node berhasil PREPARE:
-XA COMMIT 'transaksi_001';
 
 
 -- NODE 2: DATABASE TRANSAKSI
@@ -32,5 +30,14 @@ XA END 'transaksi_001';
 
 XA PREPARE 'transaksi_001';
 
--- Setelah kedua node berhasil PREPARE:
+
+-- COORDINATOR: KEPUTUSAN COMMIT
+-- Jalankan setelah kedua node berhasil PREPARE.
+
+-- NODE 1
+USE pelanggan;
+XA COMMIT 'transaksi_001';
+
+-- NODE 2
+USE transaksi;
 XA COMMIT 'transaksi_001';
